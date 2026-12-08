@@ -1,14 +1,14 @@
 const express = require('express');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
-const mongoose = require('mongoose');
 const { body, validationResult } = require('express-validator');
 const User = require('../models/User');
+const fetchuser = require('../middleware/fetchuser');
 
 const router = express.Router();
 const JWT_SECRET = process.env.JWT_SECRET || 'inotebook-dev-secret-change-in-prod';
 
-// ROUTE 1: Create a User using POST "/api/auth/createuser"
+// ROUTE 1: Create a User using POST "/api/auth/createuser" (No login required)
 router.post(
   '/createuser',
   [
@@ -50,7 +50,7 @@ router.post(
   }
 );
 
-// ROUTE 2: Authenticate a User using POST "/api/auth/login"
+// ROUTE 2: Authenticate a User using POST "/api/auth/login" (No login required)
 router.post(
   '/login',
   [
@@ -87,15 +87,10 @@ router.post(
   }
 );
 
-// ROUTE 3: Get User details using POST "/api/auth/getuser"
-router.post('/getuser', async (req, res) => {
+// ROUTE 3: Get logged-in User details using POST "/api/auth/getuser" (Login required)
+router.post('/getuser', fetchuser, async (req, res) => {
   try {
-    const userId = req.body.userId || req.query.userId;
-    if (!userId || !mongoose.Types.ObjectId.isValid(userId)) {
-      return res.status(400).json({ error: 'Valid userId is required' });
-    }
-
-    const user = await User.findById(userId).select('-password');
+    const user = await User.findById(req.user.id).select('-password');
     if (!user) {
       return res.status(404).json({ error: 'User not found' });
     }
