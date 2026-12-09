@@ -14,8 +14,10 @@ function App() {
     <AlertState>
       <NoteState>
         <Router>
-          <Navbar />
-          <Alert />
+          <header className="sticky-top" style={{ zIndex: 1030 }}>
+            <Navbar />
+            <Alert />
+          </header>
           <div className="container my-3">
             <Routes>
               <Route path="/" element={<Home />} />
